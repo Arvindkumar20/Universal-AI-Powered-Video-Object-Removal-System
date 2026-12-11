@@ -1,0 +1,49 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated videos
+output/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+
+# Input videos (large/private files)
+videos/*
+!videos/.gitkeep
+
+# Generated masks and images
+*.png
+*.jpg
+*.jpeg
+
+# Logs
+*.log
+
+# Database files
+*.db
+*.sqlite3
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db

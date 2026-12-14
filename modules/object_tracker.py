@@ -25,17 +25,37 @@ class ObjectTracker:
 
         x, y, w, h = cv2.boundingRect(largest)
 
-        # Create CSRT tracker
-        self.tracker = cv2.TrackerCSRT_create()
+        # Tracker constructors moved between OpenCV builds/versions. Prefer
+        # CSRT, then fall back to MIL, which is included in more basic builds.
+        constructors = []
+        for namespace in (cv2, getattr(cv2, "legacy", None)):
+            if namespace is None:
+                continue
+            for name in ("TrackerCSRT_create", "TrackerKCF_create", "TrackerMIL_create"):
+                constructor = getattr(namespace, name, None)
+                if constructor is not None:
+                    constructors.append((name, constructor))
 
-        self.tracker.init(
-            frame,
-            (x, y, w, h)
-        )
+        if not constructors:
+            raise RuntimeError(
+                "No compatible OpenCV object tracker is installed. "
+                "Install the project dependencies with: pip install -r requirements.txt"
+            )
 
-        print("Tracker initialized:", (x, y, w, h))
+        errors = []
+        for tracker_name, constructor in constructors:
+            try:
+                self.tracker = constructor()
+                initialized = self.tracker.init(frame, (x, y, w, h))
+                if initialized is False:
+                    raise RuntimeError(f"{tracker_name} could not initialize the selection")
+                print("Tracker initialized:", tracker_name, (x, y, w, h))
+                return True
+            except Exception as error:
+                errors.append(f"{tracker_name}: {error}")
+                self.tracker = None
 
-        return True 
+        raise RuntimeError("Could not initialize an OpenCV tracker. " + "; ".join(errors))
 
     def update(self, frame):
 

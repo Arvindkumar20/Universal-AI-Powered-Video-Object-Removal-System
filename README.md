@@ -98,6 +98,19 @@ ffmpeg -version
 
 ## 🎯 How to Use
 
+### Browser UI
+
+Install the dependencies and launch the upload interface:
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Upload a video, draw a box around the object in the first-frame preview, and choose **Remove selected object**. The page reports frame-by-frame progress and provides an in-page preview and download when processing finishes. The output retains the source resolution and frame rate; FFmpeg is needed to include the original audio.
+
+### Desktop script
+
 1. Place your input video inside the `videos` folder.
 2. Name it `input.mp4` or update the video path in `main.py`.
 3. Run the application:
